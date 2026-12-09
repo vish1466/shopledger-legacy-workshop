@@ -13,10 +13,17 @@ router.get('/orders', function (req, res) {
   var filters = {
     status: req.query.status || 'all',
     search: req.query.search || '',
-    from: req.query.from || '',
-    to: req.query.to || ''
+    from: req.query.from,
+    to: req.query.to
   };
-  res.json(orders.list(db, filters));
+  var list;
+  try {
+    list = orders.list(db, filters);
+  } catch (error) {
+    if (!(error instanceof orders.DateRangeError)) throw error;
+    return res.status(400).json({ error: error.message });
+  }
+  res.json(list);
 });
 
 router.get('/orders/:id', function (req, res) {
